@@ -1,0 +1,78 @@
+services:
+  mariadb:
+    image: dhi.io/mariadb:${MARIADB_TAG}
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${MARIADB_DATABASE}
+      MARIADB_USER: ${MARIADB_USER}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD}
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    networks:
+      - backend-network
+    healthcheck:
+      test: ["CMD", "mariadb-admin", "ping", "--silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  wordpress:
+    image: dhi.io/wordpress:${WORDPRESS_TAG}
+    restart: unless-stopped
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    environment:
+      WORDPRESS_DB_HOST: mariadb
+      WORDPRESS_DB_NAME: ${MARIADB_DATABASE}
+      WORDPRESS_DB_USER: ${MARIADB_USER}
+      WORDPRESS_DB_PASSWORD: ${MARIADB_PASSWORD}
+    ports:
+      - "8081:80"
+    volumes:
+      - wordpress_data:/var/www/html
+    networks:
+      - frontend-network
+      - backend-network
+
+  phpmyadmin:
+    image: dhi.io/phpmyadmin:${PHPMYADMIN_TAG}
+    restart: unless-stopped
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    environment:
+      PMA_HOST: mariadb
+    ports:
+      - "8080:80"
+    networks:
+      - frontend-network
+      - backend-network
+
+  https-portal:
+    image: steveltn/https-portal:1
+    restart: unless-stopped
+    depends_on:
+      - wordpress
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAINS: "${DOMINIO} -> http://wordpress:80"
+      STAGE: "production"      
+      WEBSOCKET: "true"
+    volumes:
+      - https_portal_data:/var/lib/https-portal
+    networks:
+      - frontend-network
+
+networks:
+  frontend-network:
+  backend-network:
+
+volumes:
+  mariadb_data:
+  wordpress_data:
+  https_portal_data:
