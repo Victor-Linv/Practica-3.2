@@ -25,9 +25,11 @@ practica-3.2/
 
 ## 4.Contenidos de los archivos.
 .env (Contiene las variables reales, contraseñas de MySQL)
+
 ![Contenido archivo .env](img/Screenshot_1.png)
 
 .env.example (Copia del .env con valores de ejemplo (sin contraseñas reales), para que quien clone el repositorio sepa qué variables crear.)
+
 ![Contenido archivo .env.example](img/Screenshot_2.png)
 
 compose.yaml (Define los 4 servicios (mariadb, phpmyadmin, wordpress, https-portal), las redes y los volúmenes.)
@@ -65,7 +67,7 @@ Este hostname es el que se configura en la variable `DOMAIN` del archivo `.env`,
 ### 5.2.Comprobación del dominio
 Una vez que hayamos creado y configurado el dominio pondremos lo siguiente en la terminal y debería de salirnos lo que vemos por pantalla:
 
-![Comprobación del dominio](img/Screenshot_6.xpng)
+![Comprobación del dominio](img/Screenshot_6.png)
 
 ## 6.Instalación de Docker y Docker Compose
 Ahora daremos paso a la istalación de Docker e instalar las dependencias con los siguientes comandos:
