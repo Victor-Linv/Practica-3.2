@@ -71,7 +71,11 @@ Una vez que hayamos creado y configurado el dominio pondremos lo siguiente en la
 
 ## 6.Instalación de Docker y Docker Compose
 Ahora daremos paso a la istalación de Docker e instalar las dependencias con los siguientes comandos:
+
 ![Instalación de docker y docker compose](img/Screenshot_7.png)
 
 Para comprobar que haya funcionado vamos a poner lo siguiente para ver las versiones instaladas:
+
 ![Verificación de versiones de docker y docker compose](img/Screenshot_8.png)
+
+
