@@ -1,6 +1,8 @@
 services:
+
   mariadb:
-    image: dhi.io/mariadb:${MARIADB_TAG}
+    image: dhi.io/mariadb:13.2
+    container_name: mariadb
     restart: unless-stopped
     environment:
       MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
@@ -19,60 +21,66 @@ services:
       start_period: 30s
 
   wordpress:
-    image: dhi.io/wordpress:${WORDPRESS_TAG}
+    image: dhi.io/wordpress:7.1.5-php8.5-fpm
+    container_name: wordpress
     restart: unless-stopped
-    depends_on:
-      mariadb:
-        condition: service_healthy
     environment:
-      WORDPRESS_DB_HOST: mariadb
-      WORDPRESS_DB_NAME: ${MARIADB_DATABASE}
-      WORDPRESS_DB_USER: ${MARIADB_USER}
-      WORDPRESS_DB_PASSWORD: ${MARIADB_PASSWORD}
-    ports:
-      - "8081:80"
+      WORDPRESS_DB_HOST: ${WORDPRESS_DB_HOST}
+      WORDPRESS_DB_NAME: ${WORDPRESS_DB_NAME}
+      WORDPRESS_DB_USER: ${WORDPRESS_DB_USER}
+      WORDPRESS_DB_PASSWORD: ${WORDPRESS_DB_PASSWORD}
     volumes:
       - wordpress_data:/var/www/html
     networks:
-      - frontend-network
       - backend-network
-
-  phpmyadmin:
-    image: dhi.io/phpmyadmin:${PHPMYADMIN_TAG}
-    restart: unless-stopped
+      - frontend-network
     depends_on:
       mariadb:
         condition: service_healthy
+
+  phpmyadmin:
+    image: dhi.io/phpmyadmin:5.2-php-fpm
+    container_name: phpmyadmin
+    restart: unless-stopped
     environment:
-      PMA_HOST: mariadb
-    ports:
-      - "8080:80"
+      PMA_HOST: ${PMA_HOST}
+    volumes:
+      - phpmyadmin_data:/var/www/html
     networks:
-      - frontend-network
       - backend-network
+      - frontend-network
+    depends_on:
+      mariadb:
+        condition: service_healthy
 
   https-portal:
     image: steveltn/https-portal:1
+    container_name: https-portal
     restart: unless-stopped
-    depends_on:
-      - wordpress
+    environment:
+      DOMAINS: '${DOMAIN}'
+      STAGE: production
     ports:
       - "80:80"
       - "443:443"
-    environment:
-      DOMAINS: "${DOMINIO} -> http://wordpress:80"
-      STAGE: "production"      
-      WEBSOCKET: "true"
+      - "8080:8080"
     volumes:
       - https_portal_data:/var/lib/https-portal
+      - ./https-portal/site.ssl.conf.erb:/var/lib/nginx-conf/${DOMAIN}.ssl.conf.erb:ro
+      - wordpress_data:/var/www/wordpress:ro
+      - phpmyadmin_data:/var/www/phpmyadmin:ro
     networks:
       - frontend-network
-
-networks:
-  frontend-network:
-  backend-network:
+    depends_on:
+      - wordpress
+      - phpmyadmin
 
 volumes:
   mariadb_data:
   wordpress_data:
+  phpmyadmin_data:
   https_portal_data:
+
+networks:
+  frontend-network:
+  backend-network:
