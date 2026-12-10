@@ -37,13 +37,13 @@ compose.yaml (Define los 4 servicios (mariadb, phpmyadmin, wordpress, https-port
 ## 5.Registro del dominio
 Para esta práctica se necesita un nombre de dominio público que resuelva hacia lainstancia EC2. El proveedor recomendado en el enunciado (Freenom) ya no ofrece dominios gratuitos, por lo que se ha utilizado **No-IP**, un servicio de DNS dinámico que permite crear un hostname gratuito.
 
-El hostname creado es: **`practica-daw.ddns.net`**
+El hostname creado es: **`practicadaw.gotdns.ch`**
 
 Pasos realizados:
 
 1. Crear una cuenta en [noip.com](https://www.noip.com).
 2. Acceder a **Dynamic DNS → No-IP Hostnames** y pulsar **Create Hostname**.
-3. Elegir el nombre del hostname y el dominio gratuito (`ddns.net`).
+3. Elegir el nombre del hostname y el dominio gratuito (`.gotdns.ch`).
 4. Dejar el tipo de registro en **DNS Host (A)**.
 5. Introducir en **IPv4 Address** la dirección IP pública de la instancia EC2.
 6. Guardar los cambios.
@@ -56,11 +56,9 @@ Se ha configurado un registro de tipo **A** que apunta a la IP pública de la in
 
 | Tipo | Hostname | Valor |
 |---|---|---|
-| A | `practica-daw.ddns.net` | `54.144.18.19` |
+| A | `practicadaw.gotdns.ch` | `54.144.18.19` |
 
 Este hostname es el que se configura en la variable `DOMAIN` del archivo `.env`, y que HTTPS-PORTAL utiliza para solicitar el certificado a Let's Encrypt.
-
-![Configuración del dominio](img/Screenshot_5.png)
 
 ### 5.2.Comprobación del dominio
 Una vez que hayamos creado y configurado el dominio pondremos lo siguiente en la terminal y debería de salirnos lo que vemos por pantalla:
